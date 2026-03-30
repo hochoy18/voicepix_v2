@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎙️ VoicePix V2 - 创意语音合成</title>
+  <style>
+    :root {
+      --bg-primary: #fff0f6;
+      --bg-secondary: #ffe4ec;
+      --text-primary: #5a4a6a;
+      --text-secondary: #8a7a9a;
+      --accent: #ff6b9d;
+      --accent-light: #ffb3c6;
+      --accent-dark: #e91e63;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --shadow: 0 8px 32px rgba(255, 107, 157, 0.2);
+      --border-radius: 20px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #1a1625;
+      --bg-secondary: #2d2640;
+      --text-primary: #f0e6ff;
+      --text-secondary: #b8a8d0;
+      --accent: #ff85b3;
+      --accent-light: #5a3d6a;
+      --accent-dark: #ff5080;
+      --card-bg: rgba(45, 38, 64, 0.9);
+      --shadow: 0 8px 32px rgba(255, 133, 179, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      transition: all 0.3s ease;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      background: linear-gradient(135deg, var(--accent), #ff9a56);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1em;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--card-bg);
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      font-size: 1.4em;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.2em;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Textarea */
+    .text-input {
+      width: 100%;
+      min-height: 150px;
+      border: 2px solid var(--accent-light);
+      border-radius: 15px;
+      padding: 15px;
+      font-size: 1em;
+      resize: vertical;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: border-color 0.3s ease;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .text-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    /* Voice Grid */
+    .voice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .voice-btn {
+      background: var(--bg-primary);
+      border: 2px solid var(--accent-light);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s ease;
+      font-size: 0.95em;
+    }
+
+    .voice-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .voice-btn.active {
+      background: linear-gradient(135deg, var(--accent), #ff9a56);
+      color: white;
+      border-color: transparent;
+    }
+
+    .voice-icon {
+      font-size: 1.8em;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    /* Controls Row */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .control-item label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-size: 0.9em;
+    }
+
+    .control-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .control-value {
+      text-align: center;
+      font-size: 0.85em;
+      color: var(--accent);
+      margin-top: 5px;
+    }
+
+    /* Template Pills */
+    .template-section {
+      margin-top: 20px;
+    }
+
+    .template-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .template-pill {
+      background: var(--bg-primary);
+      border: 2px solid var(--accent-light);
+      border-radius: 20px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9em;
+    }
+
+    .template-pill:hover {
+      background: var(--accent-light);
+    }
+
+    .template-pill.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* Generate Button */
+    .generate-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--accent), #ff9a56);
+      border: none;
+      border-radius: 15px;
+      color: white;
+      font-size: 1.2em;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(255, 107, 157, 0.5);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Waveform Visualizer */
+    .waveform-container {
+      margin-top: 20px;
+      background: var(--bg-primary);
+      border-radius: 15px;
+      padding: 20px;
+      display: none;
+    }
+
+    .waveform-container.active {
+      display: block;
+    }
+
+    #waveform {
+      width: 100%;
+      height: 100px;
+      border-radius: 10px;
+    }
+
+    /* Audio Controls */
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .audio-btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      color: white;
+      font-size: 1.2em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .audio-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .audio-btn.play-btn {
+      width: 60px;
+      height: 60px;
+      font-size: 1.5em;
+    }
+
+    /* Status */
+    .status {
+      text-align: center;
+      margin-top: 15px;
+      color: var(--text-secondary);
+      font-size: 0.9em;
+    }
+
+    .status.error {
+      color: #ff5252;
+    }
+
+    .status.success {
+      color: #4caf50;
+    }
+
+    /* Loading Spinner */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid var(--accent-light);
+      border-radius: 50%;
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Download Button */
+    .download-btn {
+      display: none;
+      margin-top: 15px;
+      padding: 12px 25px;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .download-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .download-btn.active {
+      display: inline-block;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: var(--text-secondary);
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌙</button>
+
+  <div class="container">
+    <header>
+      <h1>🎙️ VoicePix V2</h1>
+      <p class="subtitle">创意语音合成工具 ✨</p>
+    </header>
+
+    <!-- Text Input Card -->
+    <div class="card">
+      <div class="card-title">📝 输入文本</div>
+      <textarea id="textInput" class="text-input" placeholder="在这里输入你想要转换的文本..."></textarea>
+
+      <!-- Quick Templates -->
+      <div class="template-section">
+        <div class="card-title">💡 快捷模板</div>
+        <div class="template-pills">
+          <span class="template-pill" onclick="applyTemplate('greeting')">👋 问候语</span>
+          <span class="template-pill" onclick="applyTemplate('announcement')">📢 公告</span>
+          <span class="template-pill" onclick="applyTemplate('story')">📖 讲故事</span>
+          <span class="template-pill" onclick="applyTemplate('poem')">🎵 诗歌</span>
+          <span class="template-pill" onclick="applyTemplate('joke')">😄 笑话</span>
+          <span class="template-pill" onclick="applyTemplate('teaching')">📚 教学</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice Selection Card -->
+    <div class="card">
+      <div class="card-title">🎭 选择音色</div>
+      <div class="voice-grid" id="voiceGrid">
+        <div class="voice-btn active" onclick="selectVoice(this, 'English_CalmWoman')">
+          <span class="voice-icon">👩</span>
+          温柔女声
+        </div>
+        <div class="voice-btn" onclick="selectVoice(this, 'English_expressive_narrator')">
+          <span class="voice-icon">🎤</span>
+          叙述者
+        </div>
+        <div class="voice-btn" onclick="selectVoice(this, 'English_Storyteller')">
+          <span class="voice-icon">📚</span>
+          讲故事
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-row">
+        <div class="control-item">
+          <label>语速</label>
+          <input type="range" id="speedSlider" min="0.5" max="2" step="0.1" value="1">
+          <div class="control-value" id="speedValue">1.0x</div>
+        </div>
+        <div class="control-item">
+          <label>音量</label>
+          <input type="range" id="volumeSlider" min="0" max="2" step="0.1" value="1">
+          <div class="control-value" id="volumeValue">100%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generate Button -->
+    <button class="generate-btn" id="generateBtn" onclick="generateSpeech()">
+      🎵 生成语音
+    </button>
+
+    <!-- Waveform & Audio -->
+    <div class="waveform-container" id="waveformContainer">
+      <canvas id="waveform"></canvas>
+      <div class="audio-controls">
+        <button class="audio-btn" onclick="rewindAudio()">⏮️</button>
+        <button class="audio-btn play-btn" id="playBtn" onclick="togglePlay()">▶️</button>
+        <button class="audio-btn" onclick="forwardAudio()">⏭️</button>
+      </div>
+      <div class="status" id="audioStatus"></div>
+    </div>
+
+    <button class="download-btn" id="downloadBtn" onclick="downloadAudio()">
+      ⬇️ 下载音频
+    </button>
+  </div>
+
+  <footer>
+    <p>Powered by MiniMax TTS API 🚀</p>
+  </footer>
+
+  <script>
+    // State
+    let selectedVoice = 'English_CalmWoman';
+    let audioContext = null;
+    let audioBuffer = null;
+    let audioSource = null;
+    let isPlaying = false;
+    let audioStartTime = 0; // Playback position offset in seconds
+    let audioDuration = 0;
+    let animationId = null;
+
+    // Theme Toggle
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.querySelector('.theme-toggle');
+      if (body.getAttribute('data-theme') === 'dark') {
+        body.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+      } else {
+        body.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+      }
+    }
+
+    // Voice Selection
+    function selectVoice(el, voiceId) {
+      document.querySelectorAll('.voice-btn').forEach(btn => btn.classList.remove('active'));
+      el.classList.add('active');
+      selectedVoice = voiceId;
+    }
+
+    // Speed & Volume
+    document.getElementById('speedSlider').addEventListener('input', (e) => {
+      document.getElementById('speedValue').textContent = parseFloat(e.target.value).toFixed(1) + 'x';
+    });
+
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+      document.getElementById('volumeValue').textContent = Math.round(e.target.value * 100) + '%';
+    });
+
+    // Templates
+    const templates = {
+      greeting: '大家好，欢迎来到今天的分享！希望今天的內容能给大家带来一些收獲和啟發。',
+      announcement: '各位同事请注意，下面播报一条重要通知。请大家认真听取并相互转告。',
+      story: '从前有一个小兔子，它住在森林边缘的一个温暖的小窝里。每天早上，它都会跟着妈妈一起去采集胡萝卜。',
+      poem: '春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。',
+      joke: '有一天，小明问老师：老师，为什么考試的时候要作弊呢？老师说：因为这样可以考出你的勇气和智慧啊！',
+      teaching: '今天的课程我们来讲一个重要的概念。这个概念在日常生活中非常实用希望大家认真听讲，做好笔记。'
+    };
+
+    function applyTemplate(key) {
+      document.getElementById('textInput').value = templates[key];
+      document.querySelectorAll('.template-pill').forEach(p => p.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    // Generate Speech
+    async function generateSpeech() {
+      const text = document.getElementById('textInput').value.trim();
+      if (!text) {
+        showStatus('请输入文本内容', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading"></span>生成中...';
+      showStatus('');
+
+      const speed = parseFloat(document.getElementById('speedSlider').value);
+      const volume = parseFloat(document.getElementById('volumeSlider').value);
+
+      try {
+        const response = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            voice: selectedVoice,
+            speed,
+            volume
+          })
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error || '生成失败');
+        }
+
+        const data = await response.json();
+        
+        if (data.data && data.data.audio) {
+          // Decode hex to audio
+          const hexString = data.data.audio;
+          const byteCharacters = new Uint8Array(hexString.length / 2);
+          for (let i = 0; i < hexString.length; i += 2) {
+            byteCharacters[i / 2] = parseInt(hexString.substr(i, 2), 16);
+          }
+          
+          // Initialize Audio Context
+          if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          
+          // Decode audio
+          audioBuffer = await audioContext.decodeAudioData(byteCharacters.buffer);
+          audioDuration = audioBuffer.duration;
+          
+          // Show waveform
+          showWaveform();
+          showStatus('✅ 生成成功！点击播放按钮收听', 'success');
+          document.getElementById('downloadBtn').classList.add('active');
+        } else {
+          throw new Error('未收到音频数据');
+        }
+      } catch (err) {
+        showStatus('❌ ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🎵 生成语音';
+      }
+    }
+
+    // Waveform Visualization
+    function showWaveform() {
+      const container = document.getElementById('waveformContainer');
+      container.classList.add('active');
+      drawStaticWaveform();
+    }
+
+    function drawStaticWaveform() {
+      const canvas = document.getElementById('waveform');
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width = canvas.offsetWidth * 2;
+      const height = canvas.height = 100 * 2;
+      
+      ctx.clearRect(0, 0, width, height);
+      
+      if (!audioBuffer) return;
+      
+      const data = audioBuffer.getChannelData(0);
+      const step = Math.ceil(data.length / width);
+      const amp = height / 2;
+      
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff6b9d';
+      
+      for (let i = 0; i < width; i++) {
+        let min = 1.0, max = -1.0;
+        for (let j = 0; j < step; j++) {
+          const datum = data[(i * step) + j];
+          if (datum < min) min = datum;
+          if (datum > max) max = datum;
+        }
+        const y1 = (1 + min) * amp;
+        const y2 = (1 + max) * amp;
+        ctx.fillRect(i, y1, 1, y2 - y1);
+      }
+    }
+
+    function animateWaveform() {
+      const canvas = document.getElementById('waveform');
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      
+      ctx.clearRect(0, 0, width, height);
+      
+      if (!audioBuffer || !isPlaying) return;
+      
+      const data = audioBuffer.getChannelData(0);
+      const currentOffset = audioContext.currentTime - (audioStartTime || 0);
+      const progress = Math.min(currentOffset / audioDuration, 1);
+      const currentSample = Math.floor(progress * data.length);
+      
+      const step = Math.ceil(data.length / width);
+      const amp = height / 2;
+      const playedColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff6b9d';
+      const unplayedColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-light').trim() || '#ffb3c6';
+      
+      for (let i = 0; i < width; i++) {
+        const sampleIndex = i * step;
+        let min = 1.0, max = -1.0;
+        for (let j = 0; j < step; j++) {
+          const datum = data[sampleIndex + j] || 0;
+          if (datum < min) min = datum;
+          if (datum > max) max = datum;
+        }
+        const y1 = (1 + min) * amp;
+        const y2 = (1 + max) * amp;
+        
+        ctx.fillStyle = sampleIndex < currentSample ? playedColor : unplayedColor;
+        ctx.fillRect(i, y1, 1, y2 - y1);
+      }
+      
+      // Check if playback finished
+      if (currentOffset >= audioDuration) {
+        stopAudio();
+        return;
+      }
+      
+      animationId = requestAnimationFrame(animateWaveform);
+    }
+
+    // Playback Controls
+    let audioStartTime = 0;
+    let audioDuration = 0;
+
+    function togglePlay() {
+      if (!audioBuffer) return;
+      
+      if (isPlaying) {
+        pauseAudio();
+      } else {
+        playAudio();
+      }
+    }
+
+    function playAudio() {
+      if (!audioBuffer) return;
+      
+      audioSource = audioContext.createBufferSource();
+      audioSource.buffer = audioBuffer;
+      audioSource.connect(audioContext.destination);
+      
+      audioSource.start(0, audioStartTime);
+      
+      isPlaying = true;
+      document.getElementById('playBtn').textContent = '⏸️';
+      
+      animateWaveform();
+      
+      audioSource.onended = () => {
+        if (isPlaying) {
+          stopAudio();
+        }
+      };
+    }
+
+    function pauseAudio() {
+      if (audioSource) {
+        try { audioSource.stop(); } catch(e) {}
+        audioSource.disconnect();
+      }
+      // 保存当前播放位置
+      if (isPlaying && audioContext) {
+        audioStartTime = audioContext.currentTime - audioStartTime;
+        // audioStartTime now holds the offset, clamp it
+        if (audioStartTime < 0) audioStartTime = 0;
+        if (audioStartTime > audioDuration) audioStartTime = audioDuration;
+      }
+      isPlaying = false;
+      document.getElementById('playBtn').textContent = '▶️';
+      cancelAnimationFrame(animationId);
+    }
+
+    function stopAudio() {
+      if (audioSource) {
+        try { audioSource.stop(); } catch(e) {}
+        audioSource.disconnect();
+      }
+      isPlaying = false;
+      audioStartTime = 0;
+      audioDuration = audioBuffer.duration;
+      
+      // Show waveform
+      document.getElementById('playBtn').textContent = '▶️';
+      cancelAnimationFrame(animationId);
+      drawStaticWaveform();
+    }
+
+    function rewindAudio() {
+      if (!audioBuffer) return;
+      const wasPlaying = isPlaying;
+      if (wasPlaying) {
+        try { audioSource.stop(); } catch(e) {}
+        audioSource.disconnect();
+        isPlaying = false;
+      }
+      audioStartTime = Math.max(0, audioStartTime - 5);
+      if (wasPlaying) {
+        playAudio();
+      } else {
+        drawStaticWaveform();
+      }
+    }
+
+    function forwardAudio() {
+      if (!audioBuffer) return;
+      const wasPlaying = isPlaying;
+      if (wasPlaying) {
+        try { audioSource.stop(); } catch(e) {}
+        audioSource.disconnect();
+        isPlaying = false;
+      }
+      audioStartTime = Math.min(audioDuration, audioStartTime + 5);
+      if (wasPlaying) {
+        playAudio();
+      } else {
+        drawStaticWaveform();
+      }
+    }
+
+    // Download Audio
+    function downloadAudio() {
+      if (!audioBuffer) return;
+      
+      // Convert AudioBuffer to WAV
+      const wav = audioBufferToWav(audioBuffer);
+      const blob = new Blob([wav], { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'voicepix_' + Date.now() + '.wav';
+      a.click();
+      
+      URL.revokeObjectURL(url);
+    }
+
+    function audioBufferToWav(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const format = 1; // PCM
+      const bitDepth = 16;
+      
+      const bytesPerSample = bitDepth / 8;
+      const blockAlign = numChannels * bytesPerSample;
+      
+      const dataLength = buffer.length * blockAlign;
+      const bufferLength = 44 + dataLength;
+      
+      const arrayBuffer = new ArrayBuffer(bufferLength);
+      const view = new DataView(arrayBuffer);
+      
+      // WAV header
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + dataLength, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, format, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitDepth, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, dataLength, true);
+      
+      // Write audio data
+      const channels = [];
+      for (let i = 0; i < numChannels; i++) {
+        channels.push(buffer.getChannelData(i));
+      }
+      
+      let offset = 44;
+      for (let i = 0; i < buffer.length; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const sample = Math.max(-1, Math.min(1, channels[ch][i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      
+      return arrayBuffer;
+    }
+
+    function writeString(view, offset, string) {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    }
+
+    // Status
+    function showStatus(msg, type = '') {
+      const el = document.getElementById('audioStatus');
+      el.textContent = msg;
+      el.className = 'status ' + type;
+    }
+  </script>
+</body>
+</html>

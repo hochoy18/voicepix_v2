@@ -1,0 +1,14 @@
+{
+  "name": "voicepix-v2",
+  "version": "1.0.0",
+  "description": "VoicePix V2 - 创意语音合成工具",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "express": "^4.18.2"
+  }
+}
